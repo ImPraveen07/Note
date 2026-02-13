@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Message</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #0b141a; 
+            color: #e9edef;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        .chat {
+            max-width: 400px;
+            margin: 0 auto;
+            padding-top: 50px; 
+            padding-bottom: 150px;
+        }
+
+        .text {
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+            display: block; 
+            opacity: 1;
+            word-wrap: break-word;
+        }
+
+        #status-area {
+            height: 30px;
+            font-size: 0.85rem;
+            color: #00a884;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        #touch-alert {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #e91e63;
+            color: white;
+            padding: 10px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            z-index: 2000;
+            display: block; 
+            letter-spacing: 1px;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        #touch-zone {
+            position: fixed;
+            bottom: 40px;
+            right: 30px;
+            width: 75px;
+            height: 75px;
+            background: rgba(0, 168, 132, 0.2);
+            border: 3px solid #00a884;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            touch-action: none;
+            animation: pulse-glow 1.5s infinite;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(0, 168, 132, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(0, 168, 132, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 168, 132, 0); }
+        }
+
+        #touch-zone.active {
+            animation: none;
+            background: rgba(0, 168, 132, 0.5);
+            box-shadow: none;
+            transform: scale(0.95);
+        }
+
+        .sign-off {
+            margin-top: 50px;
+            text-align: center;
+            display: none;
+            opacity: 0;
+            transition: opacity 2s ease-in;
+        }
+
+        .id-image { max-width: 150px; opacity: 0.8; filter: grayscale(20%); }
+    </style>
+</head>
+<body>
+
+<div id="touch-alert">HOLD THE GLOWING CIRCLE TO READ... 🫥</div>
+
+<div class="chat" id="chat-container">
+    <div id="status-area"></div>
+    <div id="messages-wrapper"></div>
+
+    <div class="sign-off" id="final-signoff">
+        <p style="color: #8696a0; font-style: italic; margin-bottom: 15px;">Bye</p>
+        <img src="indhuma.png" alt="indhuma" class="id-image">
+    </div>
+</div>
+
+<div id="touch-zone">
+    <span style="font-size: 26px;">👆🏻</span>
+</div>
+
+<script>
+    const storyData = [
+        "Look.. im an introverted guy.. i don't love crowded area maybe anxiety too.. i never really told anyone this.. but i wanted to open up to u.. 👀",
+        "I still remember back in the +1 year.. when everything started in June.. then July 16 came.. i was just sitting there n suddenly saw u leaving class cuz u were sick. That was the first time i really started noticing u.. i don't even know why.. 🙂",
+        "Ur an extrovert girl.. total opposite to my char.. i didn't fell for just how u look.. but i love ur laugh.. ur actions.. 👨🏻‍🦯",
+        "I used to just watch when u slept on the bench facing towards the window.. i was really happy just watching u.. i always look at u in distance due to anxiety.. i was afraid.. 🫠",
+        "I kept watching from far cuz if the others saw me they would've made fun of u by teasing my name.. i hate that so much.. so i just stayed away.. 👨🏻‍🦯",
+        "I didn't even use Instagram back then.. but i installed it just to text u.. irl ur always with ur frnds so how i can suddenly talk with u.. 🫠",
+        "I remember asking for notes i didn't even need.. just to talk.. but i felt bad cuz u had to waste time on me so i stopped.. then i'd ask random doubts i already knew the answer to.. i just wanted a reason.. 🙂",
+        "Then on Oct 24.. i remember i through Sayu asked if u had interest.. u said no.. anyway ik it.. dont gonna happen.. i just wanted u to know why i was always looking so u wouldn't think i was bad.. 👨🏻‍🦯",
+        "Jan 31 2024.. ur bday.. i had zero coding knowledge but i tried so hard n sent that code.. n u never accepted anything.. i felt like u started hating me n my texts slowly.. i was always the only one starting the convo.. 🫠",
+        "I started the gym after that.. not cuz of u.. but it made me happy.. but i was always afraid of the last day.. when everyone else prayed for time to go fast.. i was the only one wanting it to go slow.. 👀",
+        "That tour trip in sept 2025.. i hate tours but i only went to see u cuz there was no more time left.. i watched u from a little distance.. i sat in the window seat n just watched all of u.. 👨🏻‍🦯",
+        "I collected ur photos.. not for anything bad.. just to look at when i felt down.. it makes me smile.. i know u think it's weird.. u think im stalking.. but i just couldn't hide it.. 🫠",
+        "Before meeting u i had some bad addictions.. alone always.. but after i saw u i stopped everything.. u changed me n u don't even know it.. 👀",
+        "Once i tried to speak n my voice came out hard.. like ego.. but it wasn't ego.. i just didn't know how to talk.. i regretted it a milli second later.. 👨🏻‍🦯",
+        "Remember that friday eve? u sent ur frnd n said i could speak to u.. but i said nothing want to say.. but in my heart there were so many unsaid words.. fck.. i hate my character.. 🫠",
+        "Then we walked that 300m in silence.. i finally started the convo n u looked at my face n i just lost control.. i spoke like a kid.. u probably felt uncomfortable.. i just failed at talking.. 🙂",
+        "Thinking back.. this all started in 5th grade.. i had one girl friend.. n my frnd had a crush on her n made me promise not to talk to her.. i kept that promise.. my communication cut there.. 👨🏻‍🦯",
+        "Then lockdown for 3-4 years.. i lost everything.. fake friends betrayed me.. everyone ended up thinking im weird.. even my sir.. he thought i copied in exams because i was silent.. i didn't open my voice.. no one understands.. 🫠",
+        "I started this 3d web in August 2025 just to wish u.. i didn't know how to do it but i kept trying.. i never hope u love me.. but these words are the reality.. zero hopes.. 🙂",
+        "I promised to delete ur photos but i still keep them.. i didn't screenshot again but i can't stop thinking.. u still come in my dreams.. 👨🏻‍🦯",
+        "Even now.. I don't try to remember u but u still show up in my dreams.. if i realize it's a dream, i try my best to wake up immediately.. I'm still trying to move forward.. 👀",
+        "U said don't mix movies with life.. i know.. i don't hope for a movie ending.. i just wanted to open up everything i never said.. 👀",
+        "Today is 31 jan 2026.. i did fully wrong.. i never accepted anything from u.. but i can't stop sending this wish.. .. 🫠",
+        "I started the gym and I’m working on myself every day.. I’m trying to become the best version of me.. 👀",
+        "I want u to know.. I never felt any regret. Those times weren't wasted at all.. even the silence was worth it .. 🙂",
+        "U changed me for the better and I'll never regret a single second of this.. thank u for existing.. 👨🏻‍🦯",
+        "The hate from u doesn't make me angry.. because u did what anyone would do. Ur a girl and I just respect that.. I tried to talk but I failed.. sorry. 🫠",
+        "And sometimes I really feel like ur looking at me.. but I know it's just my mind making it up. 🙂",
+        "I hope u get a better guy.. i just wanted u to understand me at least once.. 🙂"
+    ];
+
+    let sentenceIndex = 0;
+    let charIndex = 0;
+    let isTouching = false;
+    let currentBubble = null;
+
+    const wrapper = document.getElementById('messages-wrapper');
+    const status = document.getElementById('status-area');
+    const touchZone = document.getElementById('touch-zone');
+    const alertBox = document.getElementById('touch-alert');
+    const signOff = document.getElementById('final-signoff');
+
+    function typeEffect() {
+        if (!isTouching || sentenceIndex >= storyData.length) {
+            status.innerText = "";
+            return;
+        }
+
+        if (charIndex === 0) {
+            currentBubble = document.createElement('div');
+            currentBubble.className = 'text';
+            wrapper.appendChild(currentBubble);
+        }
+
+        status.innerText = "typing...";
+        const currentSentence = storyData[sentenceIndex];
+
+        if (charIndex < currentSentence.length) {
+            currentBubble.innerHTML += currentSentence.charAt(charIndex);
+            charIndex++;
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            setTimeout(typeEffect, 45); 
+        } else {
+            sentenceIndex++;
+            charIndex = 0;
+            status.innerText = "";
+            setTimeout(typeEffect, 1200); 
+        }
+
+        if (sentenceIndex === storyData.length) {
+            signOff.style.display = 'block';
+            setTimeout(() => { signOff.style.opacity = '1'; }, 100);
+            touchZone.style.display = 'none'; 
+        }
+    }
+
+    const startTouch = (e) => {
+        e.preventDefault();
+        isTouching = true;
+        alertBox.style.display = 'none';
+        touchZone.classList.add('active');
+        typeEffect();
+    };
+
+    const endTouch = () => {
+        isTouching = false;
+        touchZone.classList.remove('active');
+        if (sentenceIndex < storyData.length) {
+            alertBox.style.display = 'block';
+        }
+    };
+
+    touchZone.addEventListener('touchstart', startTouch);
+    touchZone.addEventListener('touchend', endTouch);
+    touchZone.addEventListener('mousedown', startTouch); 
+    touchZone.addEventListener('mouseup', endTouch);
+</script>
+
+</body>
+</html>
+
